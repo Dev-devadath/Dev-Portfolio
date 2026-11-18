@@ -53,6 +53,11 @@ Add more pages by creating new files in the `app` directory:
 - `app/writings/page.tsx` for Writings page
 - `app/features/page.tsx` for Features page
 
+## Analytics
+
+- **Vercel Web Analytics** — visitors, pageviews, referrers, countries. Enable it in the Vercel dashboard (Project → Analytics → Enable). No env var needed.
+- **Microsoft Clarity** — heatmaps, scroll maps, session recordings. Create a project at [clarity.microsoft.com](https://clarity.microsoft.com), then set `NEXT_PUBLIC_CLARITY_PROJECT_ID` in Vercel (Project → Settings → Environment Variables) and redeploy. Only loads in production builds.
+
 ## Build for Production
 
 ```bash

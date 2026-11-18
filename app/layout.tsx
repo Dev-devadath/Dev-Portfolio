@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "./components/ThemeProvider";
 import JsonLd from "./components/JsonLd";
+import Clarity from "./components/Clarity";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -70,6 +72,8 @@ export default function RootLayout({
       <body className={inter.className}>
         <JsonLd />
         <ThemeProvider>{children}</ThemeProvider>
+        <Analytics />
+        <Clarity />
       </body>
     </html>
   );
