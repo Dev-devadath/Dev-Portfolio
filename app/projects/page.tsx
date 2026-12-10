@@ -10,24 +10,41 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const revalidate = 3600; // Revalidate every hour
 
+const PROJECTS_DESCRIPTION =
+  "Explore Devadath S's latest open source projects, AI experiments, robotic builds, and software products. Featured projects include a chess-playing robot arm, Jarvis AI Humanoid Robot, AgentChat, and more.";
+
 export const metadata: Metadata = pageMetadata({
   title: "Projects",
-  description:
-    "Explore Devadath S's latest open source projects, AI experiments, robotic builds, and software products. Featured projects include a chess-playing robot arm, Jarvis AI Humanoid Robot, AgentChat, and more.",
+  description: PROJECTS_DESCRIPTION,
   path: "/projects",
 });
 
 export default async function Projects() {
   let repos: RepoData[] = [];
-  
+
   try {
     repos = await fetchAllRepos();
   } catch (error) {
-    console.error('Error fetching repos:', error);
-    // Return empty array on error, page will still render
+    console.error("Error fetching repos:", error);
   }
+
+  // GitHub unreachable or rate-limited. During a background revalidation,
+  // throwing keeps the last good page live instead of caching an empty one.
+  // During the build there is no previous page, so render the fallback.
+  if (repos.length === 0 && process.env.NEXT_PHASE !== "phase-production-build") {
+    throw new Error("No projects returned from GitHub; keeping the cached page");
+  }
+
   return (
     <main className="min-h-screen flex items-center justify-center md:justify-end px-6 py-12">
+      <JsonLd
+        data={collectionPage({
+          name: "Projects",
+          description: PROJECTS_DESCRIPTION,
+          path: "/projects",
+          items: repos.map((r) => ({ name: r.title, path: `/projects/${r.slug}` })),
+        })}
+      />
       <div className="max-w-4xl w-full md:mr-[15%]">
         <SiteHeader active="projects" />
 
@@ -37,11 +54,16 @@ export default async function Projects() {
 
           {repos.length === 0 ? (
             <p className="text-secondary">
-              No projects configured yet. Add repositories to{" "}
-              <code className="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
-                lib/github-repos.ts
-              </code>{" "}
-              to display them here.
+              Projects are loading from GitHub. Meanwhile, they&apos;re all on{" "}
+              <a
+                href="https://github.com/Dev-devadath"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:opacity-70 transition-opacity"
+              >
+                github.com/Dev-devadath
+              </a>
+              .
             </p>
           ) : (
             <div className="space-y-6">
@@ -68,7 +90,7 @@ function ProjectCard({ repo }: { repo: RepoData }) {
           <div className="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-800">
             <Image
               src={repo.image}
-              alt={repo.name}
+              alt={`${repo.title} project preview`}
               width={64}
               height={64}
               className="w-full h-full object-cover"
@@ -80,14 +102,9 @@ function ProjectCard({ repo }: { repo: RepoData }) {
           {/* Title and Languages */}
           <div className="flex items-center gap-3 mb-2 flex-wrap">
             <h2 className="text-xl font-bold hover:opacity-70 transition-opacity">
-              <a
-                href={repo.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:underline"
-              >
-                {repo.name}
-              </a>
+              <Link href={`/projects/${repo.slug}`} className="hover:underline">
+                {repo.title}
+              </Link>
             </h2>
             {repo.languages && repo.languages.length > 0 && (
               <div className="flex gap-2 flex-wrap">
@@ -116,7 +133,7 @@ function ProjectCard({ repo }: { repo: RepoData }) {
 
           {/* Description/README Preview */}
           <p className="text-sm text-secondary mb-4 line-clamp-3">
-            {repo.readme || repo.description}
+            {repo.summary || repo.readme || repo.description}
           </p>
 
           {/* Links */}

@@ -1,6 +1,9 @@
-import { RepoData } from './github-repos';
+import { RepoData, repoSlug } from './github-repos';
+import { projectOverrides } from './project-overrides';
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN; // Optional, for higher rate limits
+// Overridable only so the site can be built against a local mock API.
+const GITHUB_API = process.env.GITHUB_API_BASE || 'https://api.github.com';
 const GITHUB_USERNAME = 'Dev-devadath'; // Your GitHub username
 
 // Topics to look for (in priority order)
@@ -10,6 +13,70 @@ const FEATURED_TOPICS = [
   'portfolio-featured-3',  // Third priority
   'portfolio-featured',    // Regular featured
 ];
+
+const BADGE_HOSTS = ['img.shields.io', 'badgen.net', 'badge.fury.io', 'codecov.io', 'circleci.com'];
+
+function isBadgeImage(url: string): boolean {
+  const u = url.toLowerCase();
+  return (
+    BADGE_HOSTS.some((h) => u.includes(h)) ||
+    u.includes('badge') ||
+    u.includes('/workflows/') ||
+    /\.svg(\?|#|$)/.test(u)
+  );
+}
+
+// Must match images.remotePatterns in next.config.mjs, or next/image throws.
+function isAllowedImageHost(url: string): boolean {
+  try {
+    const host = new URL(url).hostname;
+    return (
+      host === 'github.com' ||
+      host.endsWith('githubusercontent.com') ||
+      host.endsWith('.imgur.com') ||
+      host.endsWith('.cloudinary.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function findReadmeImage(markdown: string): string | undefined {
+  const re = /!\[[^\]]*\]\((https?:\/\/[^\s)]+)[^)]*\)|<img[^>]+src=["'](https?:\/\/[^"']+)["']/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(markdown)) !== null) {
+    const url = m[1] || m[2];
+    if (url && !isBadgeImage(url) && isAllowedImageHost(url)) return url;
+  }
+  return undefined;
+}
+
+/**
+ * Raw README markdown for a repo, or null if it has none.
+ * Cached for an hour; repeated calls in one render are de-duplicated.
+ */
+export async function fetchRepoReadme(repoFullName: string): Promise<string | null> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+  try {
+    const res = await fetch(`${GITHUB_API}/repos/${repoFullName}/readme`, {
+      headers: {
+        Accept: 'application/vnd.github.raw',
+        'User-Agent': 'Portfolio-Website',
+        ...(GITHUB_TOKEN ? { Authorization: `token ${GITHUB_TOKEN}` } : {}),
+      },
+      next: { revalidate: 3600 },
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    return await res.text();
+  } catch (error) {
+    console.error(`Error fetching README for ${repoFullName}:`, error);
+    return null;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
 export async function fetchRepoData(repoFullName: string): Promise<RepoData | null> {
   try {
@@ -21,7 +88,7 @@ export async function fetchRepoData(repoFullName: string): Promise<RepoData | nu
     
     // Fetch repo details
     const repoResponse = await fetch(
-      `https://api.github.com/repos/${owner}/${repo}`,
+      `${GITHUB_API}/repos/${owner}/${repo}`,
       {
         headers: {
           ...(GITHUB_TOKEN ? { Authorization: `token ${GITHUB_TOKEN}` } : {}),
@@ -55,7 +122,7 @@ export async function fetchRepoData(repoFullName: string): Promise<RepoData | nu
       const languagesTimeoutId = setTimeout(() => languagesController.abort(), 5000);
       
       const languagesResponse = await fetch(
-        `https://api.github.com/repos/${owner}/${repo}/languages`,
+        `${GITHUB_API}/repos/${owner}/${repo}/languages`,
         {
           headers: {
             ...(GITHUB_TOKEN ? { Authorization: `token ${GITHUB_TOKEN}` } : {}),
@@ -89,40 +156,13 @@ export async function fetchRepoData(repoFullName: string): Promise<RepoData | nu
     let readmeImage: string | undefined;
     
     try {
-      const readmeController = new AbortController();
-      const readmeTimeoutId = setTimeout(() => readmeController.abort(), 10000);
-      
-      const readmeResponse = await fetch(
-        `https://api.github.com/repos/${owner}/${repo}/readme`,
-        {
-          headers: {
-            Accept: 'application/vnd.github.raw',
-            'User-Agent': 'Portfolio-Website',
-            ...(GITHUB_TOKEN ? { Authorization: `token ${GITHUB_TOKEN}` } : {})
-          },
-          next: { revalidate: 3600 },
-          signal: readmeController.signal,
-        }
-      );
-      
-      clearTimeout(readmeTimeoutId);
-      
-      if (readmeResponse.ok) {
-        const readmeContent = await readmeResponse.text();
+      const readmeContent = await fetchRepoReadme(repoFullName);
+
+      if (readmeContent !== null) {
         
-        // Extract image from README (markdown or HTML)
-        let imageMatch = readmeContent.match(/!\[.*?\]\((https?:\/\/[^\s\)]+)\)/);
-        if (!imageMatch) {
-          // Try HTML img tag
-          const htmlImgMatch = readmeContent.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
-          if (htmlImgMatch) {
-            imageMatch = htmlImgMatch;
-          }
-        }
-        if (imageMatch) {
-          readmeImage = imageMatch[1];
-        }
-        
+        // First real image in the README (markdown or HTML), skipping badges
+        readmeImage = findReadmeImage(readmeContent);
+
         // Extract multiple paragraphs (skip headers, images, and short lines)
         // Remove HTML img tags first to clean up the content
         let cleanedContent = readmeContent.replace(/<img[^>]*>/gi, '');
@@ -187,8 +227,17 @@ export async function fetchRepoData(repoFullName: string): Promise<RepoData | nu
       console.error(`Error fetching README for ${repoFullName}:`, error);
     }
     
+    const override = projectOverrides[repoData.name] ?? {};
+    const fallbackSummary = repoData.description || readme.substring(0, 200);
+
     return {
       name: repoData.name,
+      slug: repoSlug(repoData.name),
+      title: override.title ?? repoData.name,
+      summary: override.summary ?? fallbackSummary,
+      updatedAt: repoData.pushed_at || repoData.updated_at || repoData.created_at,
+      defaultBranch: repoData.default_branch || 'main',
+      topics: Array.isArray(repoData.topics) ? repoData.topics : [],
       fullName: repoData.full_name,
       description: repoData.description || '',
       url: repoData.html_url,
@@ -221,7 +270,7 @@ async function fetchUserRepos(): Promise<Array<{ full_name: string; topics: stri
     const timeoutId = setTimeout(() => controller.abort(), 15000);
     
     const response = await fetch(
-      `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`,
+      `${GITHUB_API}/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`,
       {
         headers: {
           ...(GITHUB_TOKEN ? { Authorization: `token ${GITHUB_TOKEN}` } : {}),
@@ -268,7 +317,7 @@ async function fetchUserRepos(): Promise<Array<{ full_name: string; topics: stri
             const topicsTimeoutId = setTimeout(() => topicsController.abort(), 5000);
             
             const topicsResponse = await fetch(
-              `https://api.github.com/repos/${repo.full_name}/topics`,
+              `${GITHUB_API}/repos/${repo.full_name}/topics`,
               {
                 headers: {
                   ...(GITHUB_TOKEN ? { Authorization: `token ${GITHUB_TOKEN}` } : {}),
@@ -379,3 +428,8 @@ export async function fetchAllRepos(): Promise<RepoData[]> {
   return validRepos;
 }
 
+
+export async function getRepoBySlug(slug: string): Promise<RepoData | null> {
+  const repos = await fetchAllRepos();
+  return repos.find((r) => r.slug === slug.toLowerCase()) ?? null;
+}

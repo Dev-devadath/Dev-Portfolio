@@ -9,6 +9,15 @@
 
 export interface RepoData {
   name: string;
+  /** URL segment for /projects/<slug>: the lower-cased repo name */
+  slug: string;
+  /** Human-readable name (lib/project-overrides.ts, else the repo name) */
+  title: string;
+  /** One-line summary (override, else GitHub description, else README intro) */
+  summary: string;
+  updatedAt: string;
+  defaultBranch: string;
+  topics: string[];
   fullName: string;
   description: string;
   url: string;
@@ -18,4 +27,8 @@ export interface RepoData {
   createdAt: string;
   readme: string;
   image?: string;
+}
+
+export function repoSlug(name: string): string {
+  return name.toLowerCase();
 }

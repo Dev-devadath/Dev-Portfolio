@@ -24,8 +24,10 @@ export async function POST(request: NextRequest) {
     // Revalidate the projects page
     revalidatePath('/projects');
     
-    // Also revalidate the home page in case it references projects
-    revalidatePath('/');
+    // Individual project pages, and the files that list them
+    revalidatePath('/projects/[slug]', 'page');
+    revalidatePath('/sitemap.xml');
+    revalidatePath('/llms.txt');
 
     return NextResponse.json({
       revalidated: true,
