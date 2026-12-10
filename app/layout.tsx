@@ -40,7 +40,6 @@ export const metadata: Metadata = {
     type: "profile",
     firstName: FIRST_NAME,
     username: "Dev-devadath",
-    images: [{ url: "/avatar.jpg", alt: PERSON_NAME }],
   },
   twitter: {
     card: "summary_large_image",
@@ -48,7 +47,6 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     site: X_HANDLE,
     creator: X_HANDLE,
-    images: ["/avatar.jpg"],
   },
   robots: {
     index: true,

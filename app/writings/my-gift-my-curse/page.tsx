@@ -17,6 +17,7 @@ export const metadata: Metadata = pageMetadata({
   path: writingPath(post.slug),
   type: "article",
   publishedTime: post.datePublished,
+  hasOwnImage: true,
 });
 
 function Era({

@@ -26,7 +26,7 @@ export const SAME_AS = [
 export const PERSON_ID = `${SITE_URL}/#person`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
-export const AVATAR_URL = `${SITE_URL}/avatar.jpg`;
+export const AVATAR_URL = `${SITE_URL}/avatar-square.jpg`;
 
 export function absoluteUrl(path: string): string {
   if (path === "/" || path === "") return SITE_URL;
