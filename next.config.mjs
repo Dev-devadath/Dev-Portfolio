@@ -7,6 +7,13 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  experimental: {
+    // Share images rendered on request read the avatar from disk; make sure
+    // it ships with those serverless functions (static ones read it at build).
+    outputFileTracingIncludes: {
+      '/**': ['./public/avatar-square.jpg'],
+    },
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
