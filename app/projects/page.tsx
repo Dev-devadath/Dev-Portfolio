@@ -1,121 +1,69 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { SiteHeader } from "../components/SiteHeader";
+import JsonLd from "../components/JsonLd";
+import { collectionPage } from "@/lib/schema";
 import { fetchAllRepos } from "@/lib/github-api";
 import { RepoData } from "@/lib/github-repos";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 
 export const revalidate = 3600; // Revalidate every hour
 
-export const metadata: Metadata = {
+const PROJECTS_DESCRIPTION =
+  "Explore Devadath S's latest open source projects, AI experiments, robotic builds, and software products. Featured projects include a chess-playing robot arm, Jarvis AI Humanoid Robot, AgentChat, and more.";
+
+export const metadata: Metadata = pageMetadata({
   title: "Projects",
-  description: "Explore my latest open source projects, AI experiments, robotic builds, and software products. Featured projects include Jarvis AI Humanoid Robot, WhaToEat, ChapterGenie, and more.",
-  keywords: ["Devadath Projects", "Open Source", "AI Projects", "Robotics Projects", "GitHub", "Software Development", "Machine Learning", "Computer Vision"],
-  openGraph: {
-    title: "Projects | Devadath",
-    description: "Explore my latest open source projects, AI experiments, robotic builds, and software products.",
-    url: "https://devadath.dev/projects",
-    type: "website",
-    images: [
-      {
-        url: "/avatar.jpg",
-        width: 800,
-        height: 600,
-        alt: "Devadath Projects",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Projects | Devadath",
-    description: "Explore my latest open source projects, AI experiments, robotic builds, and software products.",
-    images: ["/avatar.jpg"],
-  },
-};
+  description: PROJECTS_DESCRIPTION,
+  path: "/projects",
+});
 
 export default async function Projects() {
   let repos: RepoData[] = [];
-  
+
   try {
     repos = await fetchAllRepos();
   } catch (error) {
-    console.error('Error fetching repos:', error);
-    // Return empty array on error, page will still render
+    console.error("Error fetching repos:", error);
   }
+
+  // GitHub unreachable or rate-limited. During a background revalidation,
+  // throwing keeps the last good page live instead of caching an empty one.
+  // During the build there is no previous page, so render the fallback.
+  if (repos.length === 0 && process.env.NEXT_PHASE !== "phase-production-build") {
+    throw new Error("No projects returned from GitHub; keeping the cached page");
+  }
+
   return (
     <main className="min-h-screen flex items-center justify-center md:justify-end px-6 py-12">
+      <JsonLd
+        data={collectionPage({
+          name: "Projects",
+          description: PROJECTS_DESCRIPTION,
+          path: "/projects",
+          items: repos.map((r) => ({ name: r.title, path: `/projects/${r.slug}` })),
+        })}
+      />
       <div className="max-w-4xl w-full md:mr-[15%]">
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-8 mb-12">
-          {/* Profile Image */}
-          <div className="flex-shrink-0">
-            <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-300 dark:bg-gray-700 flex items-center justify-center">
-              <Image
-                src="/avatar.jpg"
-                alt="Devadath"
-                width={80}
-                height={80}
-                className="w-full h-full object-cover avatar-position"
-                priority
-                quality={100}
-              />
-            </div>
-          </div>
-
-          {/* Header Section */}
-          <div className="flex-1">
-            <Link href="/">
-              <h1 className="text-4xl font-bold mb-4 hover:opacity-70 transition-opacity cursor-pointer">
-                Devadath
-              </h1>
-            </Link>
-
-            {/* Navigation */}
-            <nav className="flex gap-8 text-xs">
-              <Link
-                href="/"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                HOME
-              </Link>
-              <Link
-                href="/projects"
-                className="text-foreground hover:opacity-70 transition-opacity font-bold"
-              >
-                PROJECTS
-              </Link>
-              <Link
-                href="/writings"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                WRITINGS
-              </Link>
-              <Link
-                href="/features"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                FEATURES
-              </Link>
-            </nav>
-          </div>
-
-          {/* Spacer */}
-          <div className="flex-[0.3]"></div>
-
-          {/* Theme Toggle */}
-          <ThemeToggle />
-        </div>
+        <SiteHeader active="projects" />
 
         {/* Content Section */}
         <div className="space-y-8 max-w-3xl">
-          <h2 className="text-3xl font-bold mb-8">Projects</h2>
+          <h1 className="text-3xl font-bold mb-8">Projects</h1>
 
           {repos.length === 0 ? (
             <p className="text-secondary">
-              No projects configured yet. Add repositories to{" "}
-              <code className="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
-                lib/github-repos.ts
-              </code>{" "}
-              to display them here.
+              Projects are loading from GitHub. Meanwhile, they&apos;re all on{" "}
+              <a
+                href="https://github.com/Dev-devadath"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:opacity-70 transition-opacity"
+              >
+                github.com/Dev-devadath
+              </a>
+              .
             </p>
           ) : (
             <div className="space-y-6">
@@ -142,7 +90,7 @@ function ProjectCard({ repo }: { repo: RepoData }) {
           <div className="w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-gray-200 dark:bg-gray-800">
             <Image
               src={repo.image}
-              alt={repo.name}
+              alt={`${repo.title} project preview`}
               width={64}
               height={64}
               className="w-full h-full object-cover"
@@ -153,16 +101,11 @@ function ProjectCard({ repo }: { repo: RepoData }) {
         <div className="flex-1 min-w-0">
           {/* Title and Languages */}
           <div className="flex items-center gap-3 mb-2 flex-wrap">
-            <h3 className="text-xl font-bold hover:opacity-70 transition-opacity">
-              <a
-                href={repo.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:underline"
-              >
-                {repo.name}
-              </a>
-            </h3>
+            <h2 className="text-xl font-bold hover:opacity-70 transition-opacity">
+              <Link href={`/projects/${repo.slug}`} className="hover:underline">
+                {repo.title}
+              </Link>
+            </h2>
             {repo.languages && repo.languages.length > 0 && (
               <div className="flex gap-2 flex-wrap">
                 {repo.languages.map((language, index) => (
@@ -180,15 +123,17 @@ function ProjectCard({ repo }: { repo: RepoData }) {
           {/* Date */}
           <p className="text-sm text-secondary mb-3">
             Created{" "}
-            {new Date(repo.createdAt).toLocaleDateString("en-US", {
-              month: "short",
-              year: "numeric",
-            })}
+            <time dateTime={repo.createdAt}>
+              {new Date(repo.createdAt).toLocaleDateString("en-US", {
+                month: "short",
+                year: "numeric",
+              })}
+            </time>
           </p>
 
           {/* Description/README Preview */}
           <p className="text-sm text-secondary mb-4 line-clamp-3">
-            {repo.readme || repo.description}
+            {repo.summary || repo.readme || repo.description}
           </p>
 
           {/* Links */}

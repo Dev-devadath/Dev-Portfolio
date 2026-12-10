@@ -15,7 +15,7 @@ export const featuredPosts: FeaturedPost[] = [
     title: "Public product showcase at Kerala Innovation Festival",
     content:
       "Jarvis had his best public product showcase yet at the Kerala Innovation Festival hosted by Kerala Startup Mission and wow, what an experience it was. I got to meet some amazing founders, investors, and mentors...",
-    date: "2025-05-15", // Will display as "May 2025"
+    date: "2025-05-15", // Displays as "May 2025"
     image: "/post1.jpg",
     url: "https://www.linkedin.com/posts/dev-devadath_keralainnovationfestival-jarvis-ai-activity-7357613688381431808-vaXb",
   },
@@ -24,7 +24,7 @@ export const featuredPosts: FeaturedPost[] = [
     title: "Podcast interview",
     content:
       "An interview podcast with Sapience Edu Connect about Jarvis AI and Devadath's journey as a founder.",
-    date: "2025-08-23", // Will display as "Jan 2026"
+    date: "2025-08-23", // Displays as "Aug 2025"
     image: "/post2.jpg",
     url: "https://youtu.be/ztNDeMkRqog?si=vp7dadpG66GIffWY",
   },
@@ -33,7 +33,7 @@ export const featuredPosts: FeaturedPost[] = [
     title: "NASA SPACE APPS 2025",
     content:
       "Won first prize at NASA SPACE APPS local event and was the top runner up at the global event.",
-    date: "2025-11-15", // Will display as "Jan 2026"
+    date: "2025-11-15", // Displays as "Nov 2025"
     image: "/post3.jpg",
     url: "https://www.linkedin.com/posts/dev-devadath_nasa-spaceappschallenge-urbanplanning-activity-7388392429504299008-fD4I",
   },

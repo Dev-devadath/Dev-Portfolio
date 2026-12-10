@@ -1,62 +1,42 @@
-import { MetadataRoute } from 'next'
-import { fetchAllRepos } from '@/lib/github-api'
- 
+import type { MetadataRoute } from "next";
+import { fetchAllRepos } from "@/lib/github-api";
+import { writings, writingPath } from "@/lib/writings";
+import { absoluteUrl } from "@/lib/site";
+
+export const revalidate = 3600;
+
+// Real last-modified dates only. Bump these when you change a page's
+// content, otherwise Google learns to ignore lastmod.
+const STATIC_PAGES: { path: string; lastModified: string }[] = [
+  { path: "/", lastModified: "2026-12-10" },
+  { path: "/writings", lastModified: "2026-12-10" },
+  { path: "/features", lastModified: "2026-12-10" },
+];
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://devadath.dev'
-  
-  // Static pages
-  const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/projects`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/writings`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/features`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/writings/my-gift-my-curse`,
-      lastModified: new Date('2026-07-10'),
-      changeFrequency: 'yearly',
-      priority: 0.7,
-    },
-  ]
+  const repos = await fetchAllRepos().catch(() => []);
 
-  // Try to fetch dynamic project pages (optional - only if you have individual project pages)
-  // For now, we'll just return static pages since projects are listed on /projects
-  // If you add individual project pages later, you can uncomment and modify this:
-  
-  /*
-  try {
-    const repos = await fetchAllRepos()
-    const projectPages = repos.map((repo) => ({
-      url: `${baseUrl}/projects/${repo.name.toLowerCase().replace(/\s+/g, '-')}`,
-      lastModified: new Date(repo.createdAt),
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    }))
-    return [...staticPages, ...projectPages]
-  } catch (error) {
-    console.error('Error fetching repos for sitemap:', error)
-  }
-  */
+  const latestRepoUpdate = repos
+    .map((r) => r.updatedAt)
+    .sort()
+    .at(-1);
 
-  return staticPages
+  return [
+    ...STATIC_PAGES.map((p) => ({
+      url: absoluteUrl(p.path),
+      lastModified: new Date(p.lastModified),
+    })),
+    {
+      url: absoluteUrl("/projects"),
+      lastModified: new Date(latestRepoUpdate ?? "2026-12-10"),
+    },
+    ...writings.map((w) => ({
+      url: absoluteUrl(writingPath(w.slug)),
+      lastModified: new Date(w.dateModified ?? w.datePublished),
+    })),
+    ...repos.map((r) => ({
+      url: absoluteUrl(`/projects/${r.slug}`),
+      lastModified: new Date(r.updatedAt),
+    })),
+  ];
 }
-

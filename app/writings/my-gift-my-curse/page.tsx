@@ -2,48 +2,23 @@ import Link from "next/link";
 import { Caveat } from "next/font/google";
 import { ThemeToggle } from "../../components/ThemeToggle";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
+import JsonLd from "../../components/JsonLd";
+import { blogPosting } from "@/lib/schema";
+import { getWriting, writingPath } from "@/lib/writings";
 
 const caveat = Caveat({ subsets: ["latin"], weight: ["600", "700"] });
 
-export const metadata: Metadata = {
-  title: "This is my gift, My curse..",
-  description:
-    "A mini story about a habit of taking things apart. Toys, robots, jobs, my entire life, and how breaking things became the way I figure them out.",
-  keywords: [
-    "Devadath",
-    "Writings",
-    "Robotics",
-    "Humanoid Robot",
-    "TinkerHub",
-    "Bangalore",
-    "Maker",
-    "Origin Story",
-  ],
-  openGraph: {
-    title: "This is my gift, My curse.. | Devadath",
-    description:
-      "A mini story about a habit of taking things apart, and how breaking things became the way I figure them out.",
-    url: "https://devadath.dev/writings/my-gift-my-curse",
-    type: "article",
-    publishedTime: "2026-07-10",
-    authors: ["Devadath S"],
-    images: [
-      {
-        url: "/avatar.jpg",
-        width: 800,
-        height: 600,
-        alt: "Devadath",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "This is my gift, My curse.. | Devadath",
-    description:
-      "A mini story about a habit of taking things apart, and how breaking things became the way I figure them out.",
-    images: ["/avatar.jpg"],
-  },
-};
+const post = getWriting("my-gift-my-curse");
+
+export const metadata: Metadata = pageMetadata({
+  title: post.title,
+  description: post.description,
+  path: writingPath(post.slug),
+  type: "article",
+  publishedTime: post.datePublished,
+  hasOwnImage: true,
+});
 
 function Era({
   chip,
@@ -71,6 +46,15 @@ function Era({
 export default function MyGiftMyCurse() {
   return (
     <main className="min-h-screen flex justify-center px-6 py-12">
+      <JsonLd
+        data={blogPosting({
+          title: post.title,
+          description: post.description,
+          path: writingPath(post.slug),
+          datePublished: post.datePublished,
+          dateModified: post.dateModified,
+        })}
+      />
       <article className="max-w-2xl w-full">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-14">
@@ -85,7 +69,8 @@ export default function MyGiftMyCurse() {
 
         {/* Log header */}
         <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-secondary mb-6">
-          Teardown log · no. 001 · 10 Jul 2026
+          Teardown log · no. 001 ·{" "}
+          <time dateTime="2026-07-10">10 Jul 2026</time>
         </p>
 
         <h1 className="teardown-title text-4xl md:text-6xl font-black leading-tight tracking-tight">

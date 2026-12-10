@@ -1,34 +1,19 @@
-import Link from "next/link";
 import Image from "next/image";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { SiteHeader } from "../components/SiteHeader";
+import JsonLd from "../components/JsonLd";
+import { collectionPage } from "@/lib/schema";
 import { featuredPosts, FeaturedPost } from "@/lib/linkedin-posts";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+const FEATURES_DESCRIPTION =
+  "Featured highlights, achievements, and notable moments from Devadath S's journey. Including NASA Space Apps Challenge wins, product showcases, podcast interviews, and maker sessions.";
+
+export const metadata: Metadata = pageMetadata({
   title: "Features",
-  description: "Featured highlights, achievements, and notable moments from Devadath's journey. Including NASA Space Apps Challenge wins, product showcases, podcast interviews, and maker sessions.",
-  keywords: ["Devadath Features", "Achievements", "NASA Space Apps", "Innovation Festival", "Podcast", "Maker Sessions", "Awards", "Highlights"],
-  openGraph: {
-    title: "Features | Devadath",
-    description: "Featured highlights, achievements, and notable moments from my journey in AI, robotics, and software development.",
-    url: "https://devadath.dev/features",
-    type: "website",
-    images: [
-      {
-        url: "/avatar.jpg",
-        width: 800,
-        height: 600,
-        alt: "Devadath Features",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Features | Devadath",
-    description: "Featured highlights, achievements, and notable moments from my journey in AI, robotics, and software development.",
-    images: ["/avatar.jpg"],
-  },
-};
+  description: FEATURES_DESCRIPTION,
+  path: "/features",
+});
 
 export default function Features() {
   // Sort posts by id (ascending order)
@@ -40,70 +25,19 @@ export default function Features() {
 
   return (
     <main className="min-h-screen flex items-center justify-center md:justify-end px-6 py-12">
+      <JsonLd
+        data={collectionPage({
+          name: "Features",
+          description: FEATURES_DESCRIPTION,
+          path: "/features",
+        })}
+      />
       <div className="max-w-4xl w-full md:mr-[15%]">
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-8 mb-12">
-          {/* Profile Image */}
-          <div className="flex-shrink-0">
-            <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-300 dark:bg-gray-700 flex items-center justify-center">
-              <Image
-                src="/avatar.jpg"
-                alt="Devadath"
-                width={80}
-                height={80}
-                className="w-full h-full object-cover avatar-position"
-                priority
-                quality={100}
-              />
-            </div>
-          </div>
-
-          {/* Header Section */}
-          <div className="flex-1">
-            <Link href="/">
-              <h1 className="text-4xl font-bold mb-4 hover:opacity-70 transition-opacity cursor-pointer">
-                Devadath
-              </h1>
-            </Link>
-
-            {/* Navigation */}
-            <nav className="flex gap-8 text-xs">
-              <Link
-                href="/"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                HOME
-              </Link>
-              <Link
-                href="/projects"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                PROJECTS
-              </Link>
-              <Link
-                href="/writings"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                WRITINGS
-              </Link>
-              <Link
-                href="/features"
-                className="text-foreground hover:opacity-70 transition-opacity font-bold"
-              >
-                FEATURES
-              </Link>
-            </nav>
-          </div>
-
-          {/* Spacer */}
-          <div className="flex-[0.3]"></div>
-
-          {/* Theme Toggle */}
-          <ThemeToggle />
-        </div>
+        <SiteHeader active="features" />
 
         {/* Content Section */}
         <div className="space-y-8 max-w-3xl">
-          <h2 className="text-3xl font-bold mb-8">Features</h2>
+          <h1 className="text-3xl font-bold mb-8">Features</h1>
 
           {sortedPosts.length === 0 ? (
             <p className="text-secondary">
@@ -146,16 +80,18 @@ function PostCard({ post }: { post: FeaturedPost }) {
 
         <div className="flex-1 min-w-0">
           {/* Title */}
-          <h3 className="text-xl font-bold mb-2 hover:opacity-70 transition-opacity">
+          <h2 className="text-xl font-bold mb-2 hover:opacity-70 transition-opacity">
             {post.title}
-          </h3>
+          </h2>
 
           {/* Date */}
           <p className="text-sm text-secondary mb-3">
-            {new Date(post.date).toLocaleDateString("en-US", {
-              month: "short",
-              year: "numeric",
-            })}
+            <time dateTime={post.date}>
+              {new Date(post.date).toLocaleDateString("en-US", {
+                month: "short",
+                year: "numeric",
+              })}
+            </time>
           </p>
 
           {/* Content Preview */}

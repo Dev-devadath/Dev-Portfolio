@@ -53,6 +53,17 @@ Add more pages by creating new files in the `app` directory:
 - `app/writings/page.tsx` for Writings page
 - `app/features/page.tsx` for Features page
 
+## SEO content files
+
+- `lib/site.ts`: name, X handle, profile links and site description. Used by metadata, structured data, RSS and `llms.txt`.
+- `lib/writings.ts`: add an entry here when you publish a new writing, so it lands in the sitemap, RSS feed (`/feed.xml`) and `llms.txt`.
+- `lib/project-overrides.ts`: human-readable project names and one-line summaries, keyed by GitHub repo name.
+- `app/sitemap.ts`: bump a static page's `lastModified` when you change that page.
+
+Each featured repo also gets its own page at `/projects/<repo-name>`, rendered from its README.
+
+To build locally against a mock GitHub API, set `GITHUB_API_BASE` (defaults to `https://api.github.com`).
+
 ## Analytics
 
 - **Vercel Web Analytics** — visitors, pageviews, referrers, countries. Enable it in the Vercel dashboard (Project → Analytics → Enable). No env var needed.
