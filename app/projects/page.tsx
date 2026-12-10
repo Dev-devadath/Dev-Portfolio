@@ -4,34 +4,16 @@ import { ThemeToggle } from "../components/ThemeToggle";
 import { fetchAllRepos } from "@/lib/github-api";
 import { RepoData } from "@/lib/github-repos";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 
 export const revalidate = 3600; // Revalidate every hour
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Projects",
-  description: "Explore my latest open source projects, AI experiments, robotic builds, and software products. Featured projects include Jarvis AI Humanoid Robot, WhaToEat, ChapterGenie, and more.",
-  keywords: ["Devadath Projects", "Open Source", "AI Projects", "Robotics Projects", "GitHub", "Software Development", "Machine Learning", "Computer Vision"],
-  openGraph: {
-    title: "Projects | Devadath",
-    description: "Explore my latest open source projects, AI experiments, robotic builds, and software products.",
-    url: "https://devadath.dev/projects",
-    type: "website",
-    images: [
-      {
-        url: "/avatar.jpg",
-        width: 800,
-        height: 600,
-        alt: "Devadath Projects",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Projects | Devadath",
-    description: "Explore my latest open source projects, AI experiments, robotic builds, and software products.",
-    images: ["/avatar.jpg"],
-  },
-};
+  description:
+    "Explore Devadath S's latest open source projects, AI experiments, robotic builds, and software products. Featured projects include a chess-playing robot arm, Jarvis AI Humanoid Robot, AgentChat, and more.",
+  path: "/projects",
+});
 
 export default async function Projects() {
   let repos: RepoData[] = [];

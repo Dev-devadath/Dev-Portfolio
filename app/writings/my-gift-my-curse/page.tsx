@@ -2,48 +2,18 @@ import Link from "next/link";
 import { Caveat } from "next/font/google";
 import { ThemeToggle } from "../../components/ThemeToggle";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 
 const caveat = Caveat({ subsets: ["latin"], weight: ["600", "700"] });
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "This is my gift, My curse..",
   description:
-    "A mini story about a habit of taking things apart. Toys, robots, jobs, my entire life, and how breaking things became the way I figure them out.",
-  keywords: [
-    "Devadath",
-    "Writings",
-    "Robotics",
-    "Humanoid Robot",
-    "TinkerHub",
-    "Bangalore",
-    "Maker",
-    "Origin Story",
-  ],
-  openGraph: {
-    title: "This is my gift, My curse.. | Devadath",
-    description:
-      "A mini story about a habit of taking things apart, and how breaking things became the way I figure them out.",
-    url: "https://devadath.dev/writings/my-gift-my-curse",
-    type: "article",
-    publishedTime: "2026-07-10",
-    authors: ["Devadath S"],
-    images: [
-      {
-        url: "/avatar.jpg",
-        width: 800,
-        height: 600,
-        alt: "Devadath",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "This is my gift, My curse.. | Devadath",
-    description:
-      "A mini story about a habit of taking things apart, and how breaking things became the way I figure them out.",
-    images: ["/avatar.jpg"],
-  },
-};
+    "A mini story by Devadath S about a habit of taking things apart. Toys, robots, jobs, my entire life, and how breaking things became the way I figure them out.",
+  path: "/writings/my-gift-my-curse",
+  type: "article",
+  publishedTime: "2026-07-10",
+});
 
 function Era({
   chip,

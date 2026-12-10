@@ -65,7 +65,7 @@ export default function Home() {
 
         {/* Content Section */}
         <div className="space-y-4 text-lg leading-relaxed max-w-3xl">
-          <p>Hey, I&apos;m Devdath..</p>
+          <p>Hey, I&apos;m Devadath..</p>
 
           <p>
             I spend my time building software, AI, and machines that can think.

@@ -5,49 +5,49 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import JsonLd from "./components/JsonLd";
 import Clarity from "./components/Clarity";
 import { Analytics } from "@vercel/analytics/next";
+import {
+  SITE_URL,
+  PERSON_NAME,
+  FIRST_NAME,
+  TAGLINE,
+  SITE_DESCRIPTION,
+  X_HANDLE,
+} from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://devadath.dev"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Devadath - Personal Portfolio",
-    template: "%s | Devadath",
+    default: `${PERSON_NAME} | ${TAGLINE}`,
+    template: `%s | ${PERSON_NAME}`,
   },
-  description: "Developer, AI & Robotics Engineer, and Entrepreneur building innovative AI systems, humanoid robots, and software products.",
-  keywords: ["Devadath", "Portfolio", "AI Developer", "Robotics Engineer", "Software Engineer", "Next.js", "React", "Artificial Intelligence", "Machine Learning", "Humanoid Robotics"],
-  authors: [{ name: "Devadath S" }],
-  creator: "Devadath S",
+  description: SITE_DESCRIPTION,
+  applicationName: PERSON_NAME,
+  authors: [{ name: PERSON_NAME, url: SITE_URL }],
+  creator: PERSON_NAME,
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": "/feed.xml" },
+  },
   openGraph: {
-    title: "Devadath - Personal Portfolio",
-    description: "Developer, AI & Robotics Engineer, and Entrepreneur building innovative AI systems, humanoid robots, and software products.",
-    url: "https://devadath.dev",
-    siteName: "Devadath Portfolio",
+    title: `${PERSON_NAME} | ${TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: PERSON_NAME,
     locale: "en_US",
-    type: "website",
-    images: [
-      {
-        url: "/avatar.jpg",
-        width: 800,
-        height: 600,
-        alt: "Devadath S",
-      },
-    ],
+    type: "profile",
+    firstName: FIRST_NAME,
+    username: "Dev-devadath",
+    images: [{ url: "/avatar.jpg", alt: PERSON_NAME }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Devadath - Personal Portfolio",
-    description: "Developer, AI & Robotics Engineer, and Entrepreneur building innovative AI systems, humanoid robots, and software products.",
+    title: `${PERSON_NAME} | ${TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    site: X_HANDLE,
+    creator: X_HANDLE,
     images: ["/avatar.jpg"],
-    creator: "@devadaths__",
-  },
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon.ico", type: "image/x-icon" },
-    ],
-    shortcut: "/favicon.ico",
-    apple: "/favicon.ico",
   },
   robots: {
     index: true,
