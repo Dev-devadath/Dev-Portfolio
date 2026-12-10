@@ -3,16 +3,20 @@ import { Caveat } from "next/font/google";
 import { ThemeToggle } from "../../components/ThemeToggle";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/metadata";
+import JsonLd from "../../components/JsonLd";
+import { blogPosting } from "@/lib/schema";
+import { getWriting, writingPath } from "@/lib/writings";
 
 const caveat = Caveat({ subsets: ["latin"], weight: ["600", "700"] });
 
+const post = getWriting("my-gift-my-curse");
+
 export const metadata: Metadata = pageMetadata({
-  title: "This is my gift, My curse..",
-  description:
-    "A mini story by Devadath S about a habit of taking things apart. Toys, robots, jobs, my entire life, and how breaking things became the way I figure them out.",
-  path: "/writings/my-gift-my-curse",
+  title: post.title,
+  description: post.description,
+  path: writingPath(post.slug),
   type: "article",
-  publishedTime: "2026-07-10",
+  publishedTime: post.datePublished,
 });
 
 function Era({
@@ -41,6 +45,15 @@ function Era({
 export default function MyGiftMyCurse() {
   return (
     <main className="min-h-screen flex justify-center px-6 py-12">
+      <JsonLd
+        data={blogPosting({
+          title: post.title,
+          description: post.description,
+          path: writingPath(post.slug),
+          datePublished: post.datePublished,
+          dateModified: post.dateModified,
+        })}
+      />
       <article className="max-w-2xl w-full">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-14">
@@ -55,7 +68,8 @@ export default function MyGiftMyCurse() {
 
         {/* Log header */}
         <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-secondary mb-6">
-          Teardown log · no. 001 · 10 Jul 2026
+          Teardown log · no. 001 ·{" "}
+          <time dateTime="2026-07-10">10 Jul 2026</time>
         </p>
 
         <h1 className="teardown-title text-4xl md:text-6xl font-black leading-tight tracking-tight">

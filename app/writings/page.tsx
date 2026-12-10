@@ -1,83 +1,37 @@
 import Link from "next/link";
-import Image from "next/image";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { SiteHeader } from "../components/SiteHeader";
+import JsonLd from "../components/JsonLd";
+import { collectionPage } from "@/lib/schema";
+import { writings, writingPath } from "@/lib/writings";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/metadata";
 
+const WRITINGS_DESCRIPTION =
+  "Thoughts on software engineering, artificial intelligence, robotics, startup culture, and building innovative products. Articles and insights from Devadath S.";
+
 export const metadata: Metadata = pageMetadata({
   title: "Writings",
-  description:
-    "Thoughts on software engineering, artificial intelligence, robotics, startup culture, and building innovative products. Articles and insights from Devadath S.",
+  description: WRITINGS_DESCRIPTION,
   path: "/writings",
 });
 
 export default function Writings() {
   return (
     <main className="min-h-screen flex items-center justify-center md:justify-end px-6 py-12">
+      <JsonLd
+        data={collectionPage({
+          name: "Writings",
+          description: WRITINGS_DESCRIPTION,
+          path: "/writings",
+          items: writings.map((w) => ({ name: w.title, path: writingPath(w.slug) })),
+        })}
+      />
       <div className="max-w-4xl w-full md:mr-[15%]">
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-8 mb-12">
-          {/* Profile Image */}
-          <div className="flex-shrink-0">
-            <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-300 dark:bg-gray-700 flex items-center justify-center">
-              <Image
-                src="/avatar.jpg"
-                alt="Devadath"
-                width={80}
-                height={80}
-                className="w-full h-full object-cover avatar-position"
-                priority
-                quality={100}
-              />
-            </div>
-          </div>
-
-          {/* Header Section */}
-          <div className="flex-1">
-            <Link href="/">
-              <h1 className="text-4xl font-bold mb-4 hover:opacity-70 transition-opacity cursor-pointer">
-                Devadath
-              </h1>
-            </Link>
-
-            {/* Navigation */}
-            <nav className="flex gap-8 text-xs">
-              <Link
-                href="/"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                HOME
-              </Link>
-              <Link
-                href="/projects"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                PROJECTS
-              </Link>
-              <Link
-                href="/writings"
-                className="text-foreground hover:opacity-70 transition-opacity font-bold"
-              >
-                WRITINGS
-              </Link>
-              <Link
-                href="/features"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                FEATURES
-              </Link>
-            </nav>
-          </div>
-
-          {/* Spacer */}
-          <div className="flex-[0.3]"></div>
-
-          {/* Theme Toggle */}
-          <ThemeToggle />
-        </div>
+        <SiteHeader active="writings" />
 
         {/* Content Section */}
         <div className="space-y-6 text-lg leading-relaxed max-w-3xl">
-          <h2 className="text-3xl font-bold mb-8">Writings</h2>
+          <h1 className="text-3xl font-bold mb-8">Writings</h1>
 
           <Link
             href="/writings/my-gift-my-curse"
@@ -110,11 +64,12 @@ export default function Writings() {
             </span>
 
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-secondary mb-3">
-              Teardown log · no. 001 · 10 Jul 2026
+              Teardown log · no. 001 ·{" "}
+              <time dateTime="2026-07-10">10 Jul 2026</time>
             </p>
-            <h3 className="text-2xl font-bold mb-2 group-hover:opacity-70 transition-opacity">
+            <h2 className="text-2xl font-bold mb-2 group-hover:opacity-70 transition-opacity">
               This is my gift, My curse..
-            </h3>
+            </h2>
             <p className="text-base text-secondary mb-5">
               I have always had a habit of taking things apart. Toys, robots,
               jobs, my entire life. A mini story about breaking things to

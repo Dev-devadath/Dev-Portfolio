@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { SiteHeader } from "../components/SiteHeader";
+import JsonLd from "../components/JsonLd";
+import { collectionPage } from "@/lib/schema";
 import { fetchAllRepos } from "@/lib/github-api";
 import { RepoData } from "@/lib/github-repos";
 import type { Metadata } from "next";
@@ -27,69 +29,11 @@ export default async function Projects() {
   return (
     <main className="min-h-screen flex items-center justify-center md:justify-end px-6 py-12">
       <div className="max-w-4xl w-full md:mr-[15%]">
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-8 mb-12">
-          {/* Profile Image */}
-          <div className="flex-shrink-0">
-            <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-300 dark:bg-gray-700 flex items-center justify-center">
-              <Image
-                src="/avatar.jpg"
-                alt="Devadath"
-                width={80}
-                height={80}
-                className="w-full h-full object-cover avatar-position"
-                priority
-                quality={100}
-              />
-            </div>
-          </div>
-
-          {/* Header Section */}
-          <div className="flex-1">
-            <Link href="/">
-              <h1 className="text-4xl font-bold mb-4 hover:opacity-70 transition-opacity cursor-pointer">
-                Devadath
-              </h1>
-            </Link>
-
-            {/* Navigation */}
-            <nav className="flex gap-8 text-xs">
-              <Link
-                href="/"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                HOME
-              </Link>
-              <Link
-                href="/projects"
-                className="text-foreground hover:opacity-70 transition-opacity font-bold"
-              >
-                PROJECTS
-              </Link>
-              <Link
-                href="/writings"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                WRITINGS
-              </Link>
-              <Link
-                href="/features"
-                className="text-gray-500 dark:text-gray-400 hover:text-foreground transition-colors"
-              >
-                FEATURES
-              </Link>
-            </nav>
-          </div>
-
-          {/* Spacer */}
-          <div className="flex-[0.3]"></div>
-
-          {/* Theme Toggle */}
-          <ThemeToggle />
-        </div>
+        <SiteHeader active="projects" />
 
         {/* Content Section */}
         <div className="space-y-8 max-w-3xl">
-          <h2 className="text-3xl font-bold mb-8">Projects</h2>
+          <h1 className="text-3xl font-bold mb-8">Projects</h1>
 
           {repos.length === 0 ? (
             <p className="text-secondary">
@@ -135,7 +79,7 @@ function ProjectCard({ repo }: { repo: RepoData }) {
         <div className="flex-1 min-w-0">
           {/* Title and Languages */}
           <div className="flex items-center gap-3 mb-2 flex-wrap">
-            <h3 className="text-xl font-bold hover:opacity-70 transition-opacity">
+            <h2 className="text-xl font-bold hover:opacity-70 transition-opacity">
               <a
                 href={repo.url}
                 target="_blank"
@@ -144,7 +88,7 @@ function ProjectCard({ repo }: { repo: RepoData }) {
               >
                 {repo.name}
               </a>
-            </h3>
+            </h2>
             {repo.languages && repo.languages.length > 0 && (
               <div className="flex gap-2 flex-wrap">
                 {repo.languages.map((language, index) => (
@@ -162,10 +106,12 @@ function ProjectCard({ repo }: { repo: RepoData }) {
           {/* Date */}
           <p className="text-sm text-secondary mb-3">
             Created{" "}
-            {new Date(repo.createdAt).toLocaleDateString("en-US", {
-              month: "short",
-              year: "numeric",
-            })}
+            <time dateTime={repo.createdAt}>
+              {new Date(repo.createdAt).toLocaleDateString("en-US", {
+                month: "short",
+                year: "numeric",
+              })}
+            </time>
           </p>
 
           {/* Description/README Preview */}

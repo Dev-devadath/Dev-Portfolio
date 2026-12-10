@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "./components/ThemeProvider";
 import JsonLd from "./components/JsonLd";
+import { siteGraph } from "@/lib/schema";
 import Clarity from "./components/Clarity";
 import { Analytics } from "@vercel/analytics/next";
 import {
@@ -70,7 +71,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
-        <JsonLd />
+        <JsonLd data={siteGraph()} />
         <ThemeProvider>{children}</ThemeProvider>
         <Analytics />
         <Clarity />
