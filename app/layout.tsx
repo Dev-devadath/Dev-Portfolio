@@ -48,6 +48,9 @@ export const metadata: Metadata = {
     site: X_HANDLE,
     creator: X_HANDLE,
   },
+  verification: {
+    other: { "msvalidate.01": "4356067F4447C8758B7877826C360DFB" },
+  },
   robots: {
     index: true,
     follow: true,
