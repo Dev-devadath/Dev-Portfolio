@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { fetchAllRepos } from "@/lib/github-api";
 import { writings, writingPath } from "@/lib/writings";
 import { absoluteUrl } from "@/lib/site";
+import { projectStories } from "./projects/[slug]/stories";
 
 export const revalidate = 3600;
 
@@ -34,9 +35,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absoluteUrl(writingPath(w.slug)),
       lastModified: new Date(w.dateModified ?? w.datePublished),
     })),
-    ...repos.map((r) => ({
-      url: absoluteUrl(`/projects/${r.slug}`),
-      lastModified: new Date(r.updatedAt),
-    })),
+    ...repos.map((r) => {
+      const storyDate = projectStories[r.slug]?.updatedAt;
+      const latest = [r.updatedAt, storyDate].filter(Boolean).sort().at(-1)!;
+      return {
+        url: absoluteUrl(`/projects/${r.slug}`),
+        lastModified: new Date(latest),
+      };
+    }),
   ];
 }
