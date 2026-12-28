@@ -6,7 +6,8 @@ import { Markdown } from "../../components/Markdown";
 import JsonLd from "../../components/JsonLd";
 import { fetchAllRepos, fetchRepoReadme, getRepoBySlug } from "@/lib/github-api";
 import { pageMetadata } from "@/lib/metadata";
-import { softwareSourceCode } from "@/lib/schema";
+import { softwareSourceCode, videoObjects } from "@/lib/schema";
+import { projectStories } from "./stories";
 
 export const revalidate = 3600;
 
@@ -46,6 +47,7 @@ export default async function ProjectPage({ params }: Params) {
 
   const readme = await fetchRepoReadme(repo.fullName);
   const path = `/projects/${repo.slug}`;
+  const story = projectStories[repo.slug];
 
   return (
     <main className="min-h-screen flex items-center justify-center md:justify-end px-6 py-12">
@@ -62,6 +64,9 @@ export default async function ProjectPage({ params }: Params) {
           keywords: repo.topics.filter((t) => !t.startsWith("portfolio-featured")),
         })}
       />
+      {story && story.videos.length > 0 ? (
+        <JsonLd data={videoObjects(story.videos, path)} />
+      ) : null}
       <div className="max-w-4xl w-full md:mr-[15%]">
         <SiteHeader active="projects" />
 
@@ -119,7 +124,29 @@ export default async function ProjectPage({ params }: Params) {
             )}
           </div>
 
-          {readme ? (
+          {story ? (
+            <section
+              aria-label="Build story"
+              className="border-t border-gray-200 dark:border-gray-800 pt-10"
+            >
+              <story.Story />
+            </section>
+          ) : null}
+
+          {readme && story ? (
+            <details className="border-t border-gray-200 dark:border-gray-800 mt-12 pt-8 group">
+              <summary className="cursor-pointer font-mono text-xs tracking-widest text-secondary hover:text-foreground transition-colors">
+                TECHNICAL README FROM GITHUB
+              </summary>
+              <div className="pt-8">
+                <Markdown
+                  markdown={readme}
+                  repoFullName={repo.fullName}
+                  branch={repo.defaultBranch}
+                />
+              </div>
+            </details>
+          ) : readme ? (
             <section
               aria-label="README"
               className="border-t border-gray-200 dark:border-gray-800 pt-10"

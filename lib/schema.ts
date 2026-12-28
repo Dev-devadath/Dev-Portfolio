@@ -229,3 +229,36 @@ export function softwareSourceCode(opts: {
     ],
   };
 }
+
+export function videoObjects(
+  videos: {
+    src: string;
+    poster: string;
+    title: string;
+    description: string;
+    uploadDate: string;
+    duration: number;
+    width: number;
+    height: number;
+  }[],
+  pagePath: string
+): Json {
+  return {
+    "@context": "https://schema.org",
+    "@graph": videos.map((v) => ({
+      "@type": "VideoObject",
+      name: v.title,
+      description: v.description,
+      thumbnailUrl: absoluteUrl(v.poster),
+      contentUrl: absoluteUrl(v.src),
+      uploadDate: v.uploadDate,
+      duration: `PT${Math.round(v.duration)}S`,
+      width: v.width,
+      height: v.height,
+      embedUrl: absoluteUrl(pagePath),
+      author: personRef,
+      creator: personRef,
+      isPartOf: { "@id": `${absoluteUrl(pagePath)}#code` },
+    })),
+  };
+}
